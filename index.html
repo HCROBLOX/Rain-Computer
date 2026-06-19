@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Blue Calculator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:linear-gradient(-45deg,#001133,#003399,#0066ff,#00aaff);
+    background-size:400% 400%;
+    animation:bg 10s ease infinite;
+}
+
+@keyframes bg{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* Hạt nền */
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+    radial-gradient(circle,#ffffff55 1px,transparent 1px);
+    background-size:30px 30px;
+    animation:move 20s linear infinite;
+}
+
+@keyframes move{
+    from{transform:translateY(0);}
+    to{transform:translateY(-30px);}
+}
+
+.calculator{
+    width:430px;
+    max-width:95%;
+    padding:20px;
+    border-radius:25px;
+    position:relative;
+    background:rgba(0,0,0,.75);
+    backdrop-filter:blur(15px);
+    overflow:hidden;
+}
+
+/* Viền RGB */
+.calculator::before{
+    content:"";
+    position:absolute;
+    inset:-3px;
+    background:linear-gradient(
+        90deg,
+        #00ffff,
+        #0066ff,
+        #00ffff,
+        #0066ff
+    );
+    background-size:300% 300%;
+    animation:rgb 4s linear infinite;
+    z-index:-1;
+}
+
+@keyframes rgb{
+    0%{background-position:0% 50%;}
+    100%{background-position:300% 50%;}
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+    color:white;
+}
+
+.clock{
+    color:#00d9ff;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.title{
+    color:white;
+    font-size:18px;
+}
+
+#display{
+    width:100%;
+    height:110px;
+    border:none;
+    outline:none;
+    border-radius:15px;
+    background:#001122;
+    color:#00d9ff;
+    text-align:right;
+    padding:15px;
+    font-size:42px;
+    margin-bottom:15px;
+    box-shadow:0 0 20px #00aaff inset;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+button{
+    height:75px;
+    border:none;
+    border-radius:15px;
+    background:#002244;
+    color:white;
+    font-size:26px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 15px #00aaff;
+}
+
+.operator{
+    color:#00d9ff;
+}
+
+.equal{
+    background:#00aaff;
+    font-weight:bold;
+}
+
+.clear{
+    background:#ff4444;
+}
+
+.history{
+    margin-top:15px;
+    height:120px;
+    overflow:auto;
+    padding:10px;
+    border-radius:10px;
+    background:#00000055;
+    color:white;
+}
+
+.history h3{
+    margin-bottom:5px;
+    color:#00d9ff;
+}
+</style>
+</head>
+<body>
+
+<div class="calculator">
+
+    <div class="top">
+        <div class="title">🔵 Neon Calculator</div>
+        <div class="clock" id="clock"></div>
+    </div>
+
+    <input type="text" id="display" readonly>
+
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button onclick="add('%')">%</button>
+        <button onclick="backspace()">⌫</button>
+        <button class="operator" onclick="add('/')">÷</button>
+
+        <button onclick="add('7')">7</button>
+        <button onclick="add('8')">8</button>
+        <button onclick="add('9')">9</button>
+        <button class="operator" onclick="add('*')">×</button>
+
+        <button onclick="add('4')">4</button>
+        <button onclick="add('5')">5</button>
+        <button onclick="add('6')">6</button>
+        <button class="operator" onclick="add('-')">−</button>
+
+        <button onclick="add('1')">1</button>
+        <button onclick="add('2')">2</button>
+        <button onclick="add('3')">3</button>
+        <button class="operator" onclick="add('+')">+</button>
+
+        <button onclick="add('0')">0</button>
+        <button onclick="add('.')">.</button>
+        <button onclick="square()">x²</button>
+        <button class="equal" onclick="calculate()">=</button>
+    </div>
+
+    <div class="history">
+        <h3>Lịch sử</h3>
+        <div id="historyList"></div>
+    </div>
+
+</div>
+
+<script>
+const display = document.getElementById("display");
+const historyList = document.getElementById("historyList");
+
+function add(value){
+    display.value += value;
+}
+
+function clearDisplay(){
+    display.value = "";
+}
+
+function backspace(){
+    display.value = display.value.slice(0,-1);
+}
+
+function calculate(){
+    try{
+        let expression = display.value;
+        let result = eval(expression);
+
+        display.value = result;
+
+        let item = document.createElement("div");
+        item.textContent = expression + " = " + result;
+        historyList.prepend(item);
+
+        saveHistory();
+    }catch{
+        display.value = "Lỗi";
+    }
+}
+
+function square(){
+    try{
+        let value = eval(display.value);
+        let result = value * value;
+
+        display.value = result;
+
+        let item = document.createElement("div");
+        item.textContent = value + "² = " + result;
+        historyList.prepend(item);
+
+        saveHistory();
+    }catch{
+        display.value = "Lỗi";
+    }
+}
+
+function saveHistory(){
+    localStorage.setItem(
+        "calcHistory",
+        historyList.innerHTML
+    );
+}
+
+function loadHistory(){
+    historyList.innerHTML =
+        localStorage.getItem("calcHistory") || "";
+}
+
+loadHistory();
+
+function updateClock(){
+    const now = new Date();
+    document.getElementById("clock").textContent =
+    now.toLocaleTimeString("vi-VN");
+}
+
+setInterval(updateClock,1000);
+updateClock();
+</script>
+
+</body>
+  </html>
